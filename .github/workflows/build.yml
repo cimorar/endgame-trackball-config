@@ -35,7 +35,11 @@ jobs:
             echo "Version not found in $defconfig" >&2
             exit 1
           fi
-          echo "value=endgame-${major}.${minor}.${patch}" >> "$GITHUB_OUTPUT"
+          version="endgame-${major}.${minor}.${patch}"
+          if [ "$GITHUB_REF" = "refs/heads/cimorar/v163" ]; then
+            version="${version}-v163"
+          fi
+          echo "value=${version}" >> "$GITHUB_OUTPUT"
           echo "major=${major}" >> "$GITHUB_OUTPUT"
           echo "minor=${minor}" >> "$GITHUB_OUTPUT"
           echo "patch=${patch}" >> "$GITHUB_OUTPUT"
@@ -68,7 +72,7 @@ jobs:
     name: Create release
     runs-on: ubuntu-latest
     needs: [meta, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cimorar/v163')
     permissions:
       contents: write
     steps:
@@ -87,6 +91,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.meta.outputs.release_version }}
+          target_commitish: ${{ github.sha }}
           name: "${{ needs.meta.outputs.release_name }}"
           files: |
             ./*.uf2
